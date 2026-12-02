@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? 'https://sicn-delta.vercel.app/api' : '/api')).replace(/\/$/, '');
 
 function getAuthHeaders(extra = {}) {
   const token = localStorage.getItem('bji_nav_token');
