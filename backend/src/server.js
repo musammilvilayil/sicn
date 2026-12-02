@@ -38,6 +38,17 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '1mb' }));
 if (process.env.NODE_ENV !== 'production') app.use(morgan('dev'));
 
+// Vercel invokes the exported Express app without running startServer().
+// Establish a cached MongoDB connection before API handlers use Mongoose.
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 const io = initLocationSocket(server);
 
 const authRoutes = require('./routes/authRoutes');
@@ -110,4 +121,6 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, server, io, startServer };
+// Vercel's Express adapter expects the Express application itself as the
+// CommonJS export. Keep the local server startup available for `npm start`.
+module.exports = app;
