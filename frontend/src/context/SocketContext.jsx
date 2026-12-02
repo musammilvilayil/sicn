@@ -27,9 +27,10 @@ export const SocketProvider = ({ children }) => {
   }, [user]);
 
   useEffect(() => {
-    const socket = io('/', {
+    const socketOrigin = import.meta.env.VITE_SOCKET_URL || (import.meta.env.PROD ? 'https://sicn-delta.vercel.app' : window.location.origin);
+    const socket = io(socketOrigin, {
       path: '/socket.io',
-      transports: ['websocket', 'polling'],
+      transports: ['websocket'],
       auth: token ? { token } : {},
     });
     socketRef.current = socket;
